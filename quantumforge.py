@@ -66,6 +66,36 @@ def dimer(t, U):
     return matrix
 
 
+def fermion(mode):
+    """Annihilation matrix on all 16 occupation states of the double dot."""
+    if type(mode) is not int or not 0 <= mode < 4:
+        raise ValueError("Choose orbital 0, 1, 2 or 3")
+    result = np.zeros((16, 16))
+    bit = 1 << mode
+    for state in range(16):
+        if state & bit:
+            preceding = (state & (bit - 1)).bit_count()
+            result[state ^ bit, state] = (-1) ** preceding
+    return result
+
+
+def boson(max_occupation):
+    """Single-mode lowering matrix on |0> through |max_occupation>."""
+    if type(max_occupation) is not int or max_occupation < 1:
+        raise ValueError("Expected a positive integer cutoff")
+    return np.diag(np.sqrt(np.arange(1, max_occupation + 1)), 1)
+
+
+def fock_hamiltonian(t, U):
+    """Double-dot Hamiltonian before restricting electron number; common energy units."""
+    if not np.isfinite([t, U]).all() or t < 0 or U < 0:
+        raise ValueError("Expected finite nonnegative energies")
+    c = [fermion(i) for i in range(4)]
+    n = [op.T @ op for op in c]
+    hop = c[0].T @ c[2] + c[1].T @ c[3]
+    return -t * (hop + hop.T) + U * (n[0] @ n[1] + n[2] @ n[3])
+
+
 if __name__ == "__main__":
     for name, state in [
         ("coherent +x", np.ones((2, 2)) / 2),

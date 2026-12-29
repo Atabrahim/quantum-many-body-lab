@@ -34,3 +34,26 @@ The triplet cannot couple to a doubly occupied orbital. The singlet couples to t
 These are model energies, not measured device parameters. No detuning, higher orbitals or environmental coupling yet.
 
 [Progress and course roadmap](docs/PROJECT_PROGRESS.md) · AI-assisted development · MIT
+
+## 3 · Why does a finite boson matrix fail the canonical commutator?
+
+Run this after installing the package:
+
+```python
+from quantumforge import boson
+a = boson(5)
+print((a @ a.T - a.T @ a).diagonal())
+# [1. 1. 1. 1. 1. -5.]
+```
+
+The lowering amplitude is √n. At the highest retained occupation N, raising
+would leave the basis, so the truncated creation operator returns zero.
+Consequently [a,a†] = I − (N+1)|N⟩⟨N|. The trace is zero, as it must
+be for any finite matrix commutator. Check top-state occupation before
+trusting a truncated calculation.
+
+By contrast, fermion(i) removes one electron with sign (−1) raised to the
+number of occupied lower orbitals (L↑, L↓, R↑, R↓). Creation is the
+transpose for these real matrices. The canonical anticommutators hold
+exactly on all 16 states. Projecting fock_hamiltonian(t,U) onto two electrons
+reproduces the independently constructed six-state dimer matrix.

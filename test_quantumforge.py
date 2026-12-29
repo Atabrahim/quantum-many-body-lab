@@ -59,3 +59,30 @@ def test_full_spectrum(t, U):
     assert_allclose(
         np.linalg.eigvalsh(h), [(U - gap) / 2, 0, 0, 0, U, (U + gap) / 2], atol=1e-12
     )
+
+
+def test_all_fermion_pairs():
+    from quantumforge import fermion
+
+    for i in range(4):
+        for j in range(4):
+            a, b = fermion(i), fermion(j)
+            assert_allclose(a @ b + b @ a, 0)
+            assert_allclose(a @ b.T + b.T @ a, (i == j) * np.eye(16))
+
+
+def test_boson_cutoff_boundary():
+    from quantumforge import boson
+
+    a = boson(5)
+    assert_allclose(a.T @ a, np.diag(np.arange(6)))
+    assert_allclose(a @ a.T - a.T @ a, np.diag([1, 1, 1, 1, 1, -5]))
+
+
+def test_number_conservation_and_projection():
+    from quantumforge import fock_hamiltonian
+
+    number = np.diag([i.bit_count() for i in range(16)])
+    h = fock_hamiltonian(0.83, 2.7)
+    assert_allclose(number @ h, h @ number)
+    assert_allclose(h[np.ix_(BASIS, BASIS)], dimer(0.83, 2.7))
