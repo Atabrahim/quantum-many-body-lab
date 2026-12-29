@@ -2,6 +2,10 @@
 
 Numerical experiments in Python: distinguish a coherent spin from a statistical mixture, then calculate the energy cost of changing the total spin of two interacting electrons.
 
+![Exact and mean-field energies and biased charge redistribution](dimer.png)
+
+Left: the unrestricted determinant lowers the energy above U/t = 2 but misses part of the correlation energy. Right: increasing repulsion balances the site populations at fixed bias. Both panels are model calculations; t is the hopping energy.
+
 ## Try it
 
 From a clone with Python 3.10+ in a virtual environment:
@@ -10,7 +14,11 @@ From a clone with Python 3.10+ in a virtual environment:
 python -m pip install '.[dev]'
 python -m quantumforge
 python -m pytest -q
+python -m pip install "matplotlib>=3.7"
+python experiments.py
 ```
+
+With a graphical Matplotlib backend, run `python experiments.py --interactive` to change the right panel’s bias. Reverse its sign to exchange the preferred dot. The left panel stays symmetric.
 
 ## 1 · What does one measurement miss?
 
