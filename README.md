@@ -31,7 +31,7 @@ A symmetric double dot has one orbital per site. Each spin can hop between sites
 
 The triplet cannot couple to a doubly occupied orbital. The singlet couples to the symmetric doublon with amplitude −2t (up to phase). Diagonalizing this two-state block with diagonal entries 0 and U gives the independent benchmark J = E_triplet − E_singlet = (√(U² + 16t²) − U)/2. Only for U much larger than t does this reduce to 4t²/U.
 
-These are model energies, not measured device parameters. No detuning, higher orbitals or environmental coupling yet.
+These are model energies, not measured device parameters. The symmetric benchmark excludes detuning; section 6 adds it. Higher orbitals and environmental coupling are omitted.
 
 [Progress and course roadmap](docs/PROJECT_PROGRESS.md) · AI-assisted development · MIT
 
@@ -87,3 +87,30 @@ s=2t/U otherwise. This is a closed-form solution, not iterative SCF.
 The unrestricted determinant lowers double occupancy at the cost of spin
 symmetry. The exact ground state remains a singlet for t>0. The onset at
 U=2t is a mean-field artifact, not a phase transition in the finite dimer.
+
+## 6 · Can a noninteracting pair reproduce an interacting density?
+
+Set the left and right site energies to +b/2 and −b/2. Positive bias b
+favors the right site. Call invert_density(1, U, 2) with t as energy unit:
+
+| U/t | Δn = nL − nR | Kohn–Sham bias / t | Correlation bias / t |
+|---:|---:|---:|---:|
+| 0 | −1.41421 | 2.00000 | 0 |
+| 4 | −0.29412 | 0.29735 | −1.11441 |
+| 8 | −0.05484 | 0.05486 | −1.72578 |
+
+Repulsion suppresses double occupancy, so the charge becomes more balanced.
+The auxiliary noninteracting pair needs a weaker bias to mimic this effect.
+
+Diagonalize the interacting Hamiltonian. Each left (right) doubly occupied
+state contributes +2 (−2) times its probability to Δn. For two opposite
+spins sharing the lowest orbital of the auxiliary two-site matrix,
+Δn = −2bₛ/√(4t²+bₛ²). Hence bₛ = −2tΔn/√(4−Δn²).
+The spin-balanced Hartree plus exchange potential is U nᵢ/2 per site,
+so the remaining correlation bias is bₛ − b − UΔn/2.
+
+Tests reconstruct the density by independent one-body diagonalization and
+check Δn = 2 dE₀/db by central differences. Inversion requires t>0 and
+rejects numerically unresolved ground states and near-saturated densities.
+This reconstructs a potential from a known exact density; it does not
+predict that density independently or reproduce the interacting wavefunction.

@@ -133,3 +133,28 @@ def hartree_fock(t, U):
         return restricted, restricted, 0.0
     overlap = t / (U / 2)
     return restricted, -t * overlap, np.sqrt((1 - overlap) * (1 + overlap))
+
+
+def biased_dimer(t, U, bias):
+    """Add left/right site energies +bias/2 and -bias/2 in hopping units or common energy units."""
+    if not np.isfinite(bias):
+        raise ValueError("Bias must be finite")
+    h = dimer(t, U)
+    h[BASIS.index(3), BASIS.index(3)] += bias
+    h[BASIS.index(12), BASIS.index(12)] -= bias
+    return h
+
+
+def invert_density(t, U, bias):
+    """Return nL-nR, KS bias and correlation bias for a two-electron singlet."""
+    if t <= 0:
+        raise ValueError("Inversion requires positive hopping")
+    energies, states = np.linalg.eigh(biased_dimer(t, U, bias))
+    if energies[1] - energies[0] <= 64 * np.finfo(float).eps * max(abs(energies)):
+        raise ValueError("Ground state is not numerically resolved")
+    weights = states[:, 0] ** 2
+    delta = 2 * (weights[BASIS.index(3)] - weights[BASIS.index(12)])
+    if 2 - abs(delta) < 1e-10:
+        raise ValueError("Nearly saturated density: inversion is ill-conditioned")
+    ks = -2 * t * delta / np.sqrt(4 - delta**2)
+    return float(delta), float(ks), float(ks - bias - U * delta / 2)

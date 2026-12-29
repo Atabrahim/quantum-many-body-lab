@@ -123,3 +123,32 @@ def test_variational_determinant(U):
     f = np.array([[U * b * b, -1], [-1, U * a * a]])
     assert_allclose(f @ [a, b], np.linalg.eigvalsh(f)[0] * np.array([a, b]), atol=1e-13)
     assert (m > 0) == (U > 2)
+
+
+@pytest.mark.parametrize("U,bias", [(0, 3), (4, 2), (4, -2), (8, 9), (5, 0)])
+def test_density_inversion(U, bias):
+    from quantumforge import biased_dimer, invert_density
+
+    delta, ks, corr = invert_density(1, U, bias)
+    orbital = np.linalg.eigh([[ks / 2, -1], [-1, -ks / 2]])[1][:, 0]
+    assert_allclose(2 * (orbital[0] ** 2 - orbital[1] ** 2), delta, atol=1e-12)
+    step = 1e-5
+
+    def energy(b):
+        return np.linalg.eigvalsh(biased_dimer(1, U, b))[0]
+
+    assert_allclose(
+        (energy(bias + step) - energy(bias - step)) / step, delta, atol=1e-8
+    )
+    if U == 0:
+        assert_allclose([ks, corr], [bias, 0], atol=1e-12)
+    if bias == 0:
+        assert_allclose([delta, ks, corr], 0, atol=1e-12)
+
+
+def test_inversion_limits():
+    from quantumforge import invert_density
+
+    for t, b in [(0, 1), (1, 1e7)]:
+        with pytest.raises(ValueError):
+            invert_density(t, 4, b)
