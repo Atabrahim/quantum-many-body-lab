@@ -1,6 +1,6 @@
 # QuantumForge · Quantum Mechanics II
 
-Two numerical experiments in Python: distinguish a coherent spin from a statistical mixture, then calculate the energy cost of changing the total spin of two interacting electrons.
+Numerical experiments in Python: distinguish a coherent spin from a statistical mixture, then calculate the energy cost of changing the total spin of two interacting electrons.
 
 ## Try it
 
@@ -57,3 +57,33 @@ number of occupied lower orbitals (L↑, L↓, R↑, R↓). Creation is the
 transpose for these real matrices. The canonical anticommutators hold
 exactly on all 16 states. Projecting fock_hamiltonian(t,U) onto two electrons
 reproduces the independently constructed six-state dimer matrix.
+
+## 4 · Tunneling and symmetry
+
+evolve(t, U, initial, time_over_hbar) diagonalizes the time-independent
+Hamiltonian and multiplies each energy component by exp(−i E time/ℏ).
+The ket uses BASIS order. Start both electrons on the left. At U=0 the
+right-pair probability is sin⁴(t time/ℏ), the product of two independent
+transfer probabilities. The zero-spin-projection triplet instead remains
+stationary even for positive U, because the two hopping paths cancel.
+
+## 5 · Does breaking spin symmetry recover correlation?
+
+For the symmetric half-filled dimer, hartree_fock(t,U) returns restricted
+and unrestricted energies in the input energy unit and the magnitude of
+the left-site spin imbalance m (up minus down occupation). Opposite spins
+favor opposite sites. Write their spatial overlap as s = √(1−m²).
+The determinant energy is −2ts + Us²/2. Restricting both spins to the
+same orbital fixes s=1. Minimizing over 0≤s≤1 gives s=1 for U≤2t and
+s=2t/U otherwise. This is a closed-form solution, not iterative SCF.
+
+| U/t | Exact E/t | Restricted | Unrestricted | m |
+|---:|---:|---:|---:|---:|
+| 0 | −2 | −2 | −2 | 0 |
+| 2 | −1.23607 | −1 | −1 | 0 |
+| 4 | −0.82843 | 0 | −0.5 | 0.86603 |
+| 8 | −0.47214 | 2 | −0.25 | 0.96825 |
+
+The unrestricted determinant lowers double occupancy at the cost of spin
+symmetry. The exact ground state remains a singlet for t>0. The onset at
+U=2t is a mean-field artifact, not a phase transition in the finite dimer.

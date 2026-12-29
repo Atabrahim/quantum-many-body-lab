@@ -111,3 +111,25 @@ if __name__ == "__main__":
     for ratio in [1, 4, 8, 16, 32]:
         energies = np.linalg.eigvalsh(dimer(1, ratio))
         print(f"{ratio:3} {energies[1] - energies[0]:8.5f} {4 / ratio:8.5f}")
+
+
+def evolve(t, U, initial, time_over_hbar):
+    """Propagate a normalized six-component ket; time/hbar in inverse energy."""
+    ket = np.asarray(initial, dtype=complex)
+    if ket.shape != (6,) or not np.isclose(np.linalg.norm(ket), 1, rtol=0, atol=1e-12):
+        raise ValueError("Expected a normalized two-electron state")
+    if not np.isfinite(time_over_hbar):
+        raise ValueError("Time must be finite")
+    energies, vectors = np.linalg.eigh(dimer(t, U))
+    return vectors @ (np.exp(-1j * energies * time_over_hbar) * (vectors.T @ ket))
+
+
+def hartree_fock(t, U):
+    """Symmetric half-filled dimer: RHF energy, UHF energy and |local spin imbalance|."""
+    if not np.isfinite([t, U]).all() or t <= 0 or U < 0:
+        raise ValueError("Require positive hopping and nonnegative repulsion")
+    restricted = -2 * t + U / 2
+    if U / 2 <= t:
+        return restricted, restricted, 0.0
+    overlap = t / (U / 2)
+    return restricted, -t * overlap, np.sqrt((1 - overlap) * (1 + overlap))

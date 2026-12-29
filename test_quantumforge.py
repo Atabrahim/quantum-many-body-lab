@@ -86,3 +86,40 @@ def test_number_conservation_and_projection():
     h = fock_hamiltonian(0.83, 2.7)
     assert_allclose(number @ h, h @ number)
     assert_allclose(h[np.ix_(BASIS, BASIS)], dimer(0.83, 2.7))
+
+
+def test_free_pair_tunneling():
+    from quantumforge import evolve
+
+    left = np.eye(6)[BASIS.index(3)]
+    for tau in np.linspace(0, 4, 11):
+        psi = evolve(0.7, 0, left, tau)
+        assert_allclose(np.linalg.norm(psi), 1)
+        assert_allclose(
+            abs(psi[BASIS.index(12)]) ** 2, np.sin(0.7 * tau) ** 4, atol=1e-13
+        )
+
+
+def test_interacting_triplet_stationary():
+    from quantumforge import evolve
+
+    psi = np.array([int(i in (6, 9)) for i in BASIS]) / np.sqrt(2)
+    assert_allclose(evolve(1, 5, psi, 3), psi, atol=1e-13)
+
+
+@pytest.mark.parametrize("U", [0, 1, 2, 2.01, 4, 12])
+def test_variational_determinant(U):
+    from quantumforge import fermion, hartree_fock
+
+    h = dimer(1, U)
+    restricted, unrestricted, m = hartree_fock(1, U)
+    assert np.linalg.eigvalsh(h)[0] - 1e-12 <= unrestricted <= restricted + 1e-12
+    a, b = np.sqrt([(1 + m) / 2, (1 - m) / 2])
+    up = a * fermion(0).T + b * fermion(2).T
+    down = b * fermion(1).T + a * fermion(3).T
+    trial = (up @ down @ np.eye(16)[0])[list(BASIS)]
+    assert_allclose(trial @ h @ trial, unrestricted, atol=1e-13)
+    # Independent occupied Fock orbital check
+    f = np.array([[U * b * b, -1], [-1, U * a * a]])
+    assert_allclose(f @ [a, b], np.linalg.eigvalsh(f)[0] * np.array([a, b]), atol=1e-13)
+    assert (m > 0) == (U > 2)
