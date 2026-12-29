@@ -9,7 +9,8 @@ Published source and tests: 32684197bb4e45894628e0d7e12050d3c6d0d685. Use the la
 - Validation: 10 pytest cases passed, Ruff check and format passed. Installed module executed outside source tree. No experimental validation or CI claim.
 - Verified locally: full fermion algebra, truncated boson boundary and number conservation; independent dimer projection. 13 tests passed; Ruff clean.
 - Verified: spectral evolution, triplet symmetry, free pair tunneling, closed-form RHF and UHF versus exact energies. 21 tests passed including independent determinant and Fock checks.
-- Next: site bias and lattice Kohn–Sham inversion.
-- Remaining: lattice Kohn–Sham density inversion with site bias, reproducible figures and interactive experiments, final CI and release QA.
+- Verified: biased dimer and Kohn–Sham inversion, orbital reconstruction, energy derivatives and ill-conditioning guards. 27 tests passed; Ruff clean.
+- Next: reproducible figures.
+- Remaining: reproducible figures and interactive experiments, final CI and release QA.
 
 Architecture: quantumforge.py contains the NumPy API and runnable experiments; test_quantumforge.py checks analytical limits and invariants. No release yet.
