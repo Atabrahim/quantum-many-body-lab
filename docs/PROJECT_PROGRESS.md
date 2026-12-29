@@ -7,7 +7,8 @@ Published source and tests: 32684197bb4e45894628e0d7e12050d3c6d0d685. Use the la
 - Verified locally: chapters 1–3 foundation (spin representations, ideal Stern–Gerlach probabilities, density matrices, rotations and pulse order).
 - Verified locally: chapters 4–5 first benchmark (fixed two-fermion sector, exact symmetric Hubbard spectrum and exchange).
 - Validation: 10 pytest cases passed, Ruff check and format passed. Installed module executed outside source tree. No experimental validation or CI claim.
-- Next: generalize the fixed-sector hopping signs to creation/annihilation operators; test canonical anticommutators and contrast bosonic statistics. Extend symmetry/time evolution examples.
+- Verified locally: full fermion algebra, truncated boson boundary and number conservation; independent dimer projection. 13 tests passed; Ruff clean.
+- Next: Extend symmetry/time evolution examples.
 - Remaining: restricted/unrestricted Hartree–Fock versus exact energies, lattice Kohn–Sham density inversion with site bias, reproducible figures and interactive experiments, final CI and release QA.
 
 Architecture: quantumforge.py contains the NumPy API and runnable experiments; test_quantumforge.py checks analytical limits and invariants. No release yet.
